@@ -123,6 +123,9 @@ python3.12 -m venv .venv-ref
 .venv-ref/bin/python -I scripts/dump_reference.py models/qwen3-8b-0.55bpw
 ```
 
+With these versions, PyTorch's causal attention is wrong in half precision on the Mac GPU for prompts of 17
+or more tokens (fixed in torch 2.13). The scripts avoid it by running token by token; see FINDINGS.md.
+
 ## Layout
 
 - `littlebit_mlx/`: the runtime. `kernels.py` (Metal), `layers.py`, `loader.py`, `__main__.py` (command line).
@@ -130,6 +133,7 @@ python3.12 -m venv .venv-ref
 - `bench/`: `compare.py` and its raw results, and `kernel_variants.py`, the one-layer comparison of kernel
   designs (walking the bits against 8-bit lookup tables) that the design was chosen from.
 - `scripts/`: PyTorch-side helpers that use the official loader.
+- `repro/`: minimal scripts for the two numerical surprises described in FINDINGS.md.
 
 ## Limits
 
@@ -138,9 +142,10 @@ python3.12 -m venv .venv-ref
 - Checkpoints must be in the packed safetensors format the official code saves. Layers with a bias are not
   supported.
 - Inference only. Training a LittleBit model needs the official code and CUDA GPUs.
-- When a whole prompt is processed in one pass, MLX's GPU matrix multiply (used in attention, not in the
-  packed layers) rounds its inputs to 16-bit on this hardware. Logits move by up to about 0.02 on the tiny
-  test models. Token-by-token decoding is not affected.
+- When a whole prompt is processed in one pass, attention goes through MLX's float32 matrix multiply,
+  which runs at reduced precision by default on M5-class chips. Logits move by up to about 0.02 on the tiny
+  test models. Set `MLX_ENABLE_TF32=0` for full precision. The packed layers and token-by-token decoding are
+  exact either way.
 - Measured on one machine (M5, 24 GB, macOS 27.2, MLX 0.32.5). Other chips will differ.
 
 ## Credits and licences

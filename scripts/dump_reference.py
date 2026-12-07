@@ -22,9 +22,9 @@ ck = sys.argv[1]
 model = LittleBitModel.from_pretrained(ck, torch_dtype=torch.bfloat16, device="mps").model.eval()
 tok = AutoTokenizer.from_pretrained(ck)
 ids = tok(PASSAGE, return_tensors="pt").input_ids.to("mps")
-# Token by token with the key/value cache. On the Mac GPU, PyTorch's whole-prompt forward pass is not
-# reliable for this model: its logits at a position change with the length of the prompt (and it reports a
-# perplexity of 7.6 on this passage instead of 17.9). The incremental path is causal by construction.
+# Token by token with the key/value cache. PyTorch 2.8 to 2.12 computes causal attention wrongly in half
+# precision on the Mac GPU for 17 or more tokens (see repro/pytorch_sdpa_is_causal_mps.py), so a
+# whole-prompt forward pass reports a perplexity of 7.6 on this passage instead of 17.9.
 rows, past = [], None
 with torch.no_grad():
     for i in range(ids.shape[1]):
@@ -35,7 +35,7 @@ with torch.no_grad():
 logits = torch.stack(rows)
 nll = F.cross_entropy(logits[:-1], ids[0, 1:].cpu(), reduction="none")
 whole_ppl = float(torch.exp(F.cross_entropy(whole[:-1], ids[0, 1:].cpu())))
-print(f"whole-prompt forward pass (unreliable on mps): ppl={whole_ppl:.3f}")
+print(f"whole-prompt forward pass (wrong on mps before torch 2.13): ppl={whole_ppl:.3f}")
 prompt = tok("The city of Copenhagen is known for", return_tensors="pt").to("mps")
 with torch.no_grad():
     gen = model.generate(**prompt, max_new_tokens=48, do_sample=False, pad_token_id=tok.eos_token_id)

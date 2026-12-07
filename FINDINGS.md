@@ -78,22 +78,30 @@ A few things learned while building it:
 
 ## 4. Two numerical surprises
 
-Both came up while verifying the runtime, and both would have led to wrong conclusions if taken at face value.
+Both came up while verifying the runtime, and both would have led to wrong conclusions if taken at face
+value. Neither needed a new upstream report: one is already fixed and the other is documented behaviour.
+`repro/` has a minimal script for each.
 
-**PyTorch's whole-prompt pass on the Mac GPU is unreliable for this model.** With PyTorch 2.8.0 and
-transformers 4.51.3, the logits the official loader produces at a given position change with the length of
-the prompt. On a 125-token passage, one pass over the whole passage gives a perplexity of 7.63; feeding the
-same tokens one at a time with the key/value cache gives 17.85. A 16-token prefix processed alone agrees
-with the token-by-token result, a 32-token prefix does not. The same happens in bfloat16 and float16. The
-token-by-token path is causal by construction, and it is the one this runtime matches, so
-`scripts/dump_reference.py` uses it. The cause was not investigated further. Anyone benchmarking perplexity
-through PyTorch on a Mac should check for this.
+**PyTorch 2.8 to 2.12 on the Mac GPU: causal attention is wrong in half precision.** On a 125-token passage,
+one pass of the official loader over the whole passage gives a perplexity of 7.63; feeding the same tokens
+one at a time with the key/value cache gives 17.85. The cause is
+`torch.nn.functional.scaled_dot_product_attention(..., is_causal=True)` on the `mps` device: with float16 or
+bfloat16 inputs and 17 or more tokens it returns wrong values, and the output at position 0 depends on later
+tokens. float32 is correct, and so is an explicit mask. It reproduces with random tensors and no model. It
+is present from torch 2.8.0 to 2.12.1 and fixed in 2.13.0. The official LittleBit instructions pin torch
+2.8.0, so anyone running that loader in half precision on a Mac gets wrong whole-prompt results, including
+perplexity. Token-by-token decoding goes through a different path and is correct, which is why generated
+text looks fine. `scripts/dump_reference.py` uses the token-by-token path.
 
-**MLX's GPU matrix multiply rounds its inputs to 16-bit.** With MLX 0.32.5 on the M5, a float32
-matrix-matrix product on the GPU has a relative error of about 7e-4, and the error disappears when the
-inputs are exactly representable in float16. Vector-matrix products are exact. In this runtime that affects
-attention when a whole prompt is processed at once (logits move by up to about 0.02 on the tiny test
-models), not the packed layers, and not token-by-token decoding.
+**MLX on M5: float32 matrix multiplies run at reduced precision by default.** With MLX 0.32.5 on the M5, a
+float32 matrix-matrix product on the GPU has a relative error of about 7e-4, because each operand keeps
+about 11 significant bits. Vector-matrix products are exact. This is intended: MLX uses the chip's
+matrix-multiplication units, documents the trade-off in `docs/src/usage/precision.rst`, and confirmed it in
+[issue 4411](https://github.com/ml-explore/mlx/issues/4411). Setting `MLX_ENABLE_TF32=0` turns it off. In this
+runtime it affects attention when a whole prompt is processed at once: logits on the tiny test models move
+by up to 0.02 with the default and by 0.00002 with it off. The packed layers and token-by-token decoding are
+not affected. In a quick check, generation speed was the same with it on and off (33.5 against 32.6 tokens/s, both
+measured while another application was using the GPU).
 
 ## 5. Against ordinary small models
 
@@ -144,5 +152,3 @@ about $40, and five epochs would be about $400.
 - A fully trained checkpoint might do better than the papers' ratios suggest. Not measured here.
 - The method may only pay off on much larger models, such as the 70B case, where no small conventional
   model can follow. The papers give size but no quality figures there.
-- Whether the PyTorch behaviour in section 4 is specific to this model, this PyTorch version or this
-  hardware is not known.
