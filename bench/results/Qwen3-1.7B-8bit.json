@@ -1,0 +1,51 @@
+{
+  "label": "Qwen3-1.7B-8bit",
+  "model": "models/baselines/Qwen3-1.7B-8bit",
+  "load_seconds": 0.5310029999818653,
+  "weights_on_disk_gb": 1.70274315495044,
+  "model_in_memory_gb": 1.702684409916401,
+  "parameters_billion": null,
+  "speed": {
+    "tokens_per_second": 62.44017328528301,
+    "peak_memory_generating_gb": 1.74379188939929,
+    "seconds": 6.228212749992963
+  },
+  "chat": {
+    "correct": 20,
+    "questions": 20,
+    "samples": [
+      {
+        "q": "What is the capital of France?",
+        "a": "The capital of France is Paris."
+      },
+      {
+        "q": "What is 7 plus 5?",
+        "a": "7 plus 5 equals 12."
+      },
+      {
+        "q": "What colour do you get when you mix blue and yellow?",
+        "a": "When you mix blue and yellow, you get **green**.\n\nThis is a basic principle in color theory, often demonstrated in art a"
+      }
+    ],
+    "seconds": 10.033536292030476
+  },
+  "arc_easy": {
+    "accuracy": 0.686,
+    "questions": 500,
+    "chance": 0.25033333333333335,
+    "seconds": 39.017427999991924
+  },
+  "humaneval": {
+    "ppl": 3.7641364675023223,
+    "problems": 164,
+    "tokens": 30699,
+    "seconds": 29.45691187499324
+  },
+  "wikitext2": {
+    "ppl": 16.34505460030257,
+    "windows": 20,
+    "tokens": 40940,
+    "ids_checksum": 32385,
+    "seconds": 14.473024917009752
+  }
+}

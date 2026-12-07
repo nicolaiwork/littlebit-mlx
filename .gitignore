@@ -1,0 +1,13 @@
+# local environments and caches
+.venv*/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+
+# downloaded material: third-party code, models and datasets (see README for how to fetch them)
+LittleBit/
+models/
+bench/data/
+
+# local shortcut
+lb

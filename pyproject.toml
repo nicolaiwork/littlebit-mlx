@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "littlebit-mlx"
+version = "0.1.0"
+description = "Bit-packed MLX runtime for LittleBit (sub-1-bit) language models on Apple Silicon"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["mlx>=0.32", "mlx-lm>=0.32", "numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+bench = ["pyarrow"]
+
+[project.scripts]
+littlebit-mlx = "littlebit_mlx.__main__:main"
+
+[tool.setuptools]
+packages = ["littlebit_mlx"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

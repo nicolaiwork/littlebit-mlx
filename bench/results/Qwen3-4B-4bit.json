@@ -1,0 +1,51 @@
+{
+  "label": "Qwen3-4B-4bit",
+  "model": "models/baselines/Qwen3-4B-4bit",
+  "load_seconds": 0.6104010000126436,
+  "weights_on_disk_gb": 2.1076039681211114,
+  "model_in_memory_gb": 2.109160430729389,
+  "parameters_billion": null,
+  "speed": {
+    "tokens_per_second": 50.95421620610765,
+    "peak_memory_generating_gb": 2.1636346243321896,
+    "seconds": 7.635935625003185
+  },
+  "chat": {
+    "correct": 20,
+    "questions": 20,
+    "samples": [
+      {
+        "q": "What is the capital of France?",
+        "a": "The capital of France is **Paris**."
+      },
+      {
+        "q": "What is 7 plus 5?",
+        "a": "7 plus 5 equals 12."
+      },
+      {
+        "q": "What colour do you get when you mix blue and yellow?",
+        "a": "When you mix blue and yellow, you get **green**. \n\nThis is one of the primary color combinations in the traditional colo"
+      }
+    ],
+    "seconds": 12.179370790952817
+  },
+  "arc_easy": {
+    "accuracy": 0.786,
+    "questions": 500,
+    "chance": 0.25033333333333335,
+    "seconds": 52.05923620797694
+  },
+  "humaneval": {
+    "ppl": 3.568502893949091,
+    "problems": 164,
+    "tokens": 30699,
+    "seconds": 50.62266620900482
+  },
+  "wikitext2": {
+    "ppl": 14.17339860373274,
+    "windows": 20,
+    "tokens": 40940,
+    "ids_checksum": 32385,
+    "seconds": 31.084797999996226
+  }
+}

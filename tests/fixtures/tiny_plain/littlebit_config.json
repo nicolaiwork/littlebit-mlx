@@ -1,0 +1,11 @@
+{
+  "quant_func": "SmoothSign",
+  "quant_mod": "LittleBitLinear",
+  "residual": false,
+  "split_dim": 1024,
+  "eff_bit": 1.5,
+  "kv_factor": 1.0,
+  "min_split_dim": 8,
+  "use_itq": true,
+  "itq_n_iter": 10
+}
